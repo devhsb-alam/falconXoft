@@ -86,6 +86,9 @@ class BudgetRequestServiceTests(TestCase):
             justification="Equipment",
             requested_amount=Decimal("4500.00"),
         )
+        self.assertTrue(
+            get_request_detail_page(actor=self.manager, request_id=request.pk)["can"]["decide"]
+        )
         self.assertEqual(len(get_request_list_page(actor=self.admin)["requests"]), 1)
         result = decide_budget_request(
             actor=self.manager,
@@ -98,6 +101,9 @@ class BudgetRequestServiceTests(TestCase):
         self.assertEqual(request.status, BudgetRequest.Status.APPROVED)
         self.assertEqual(request.decided_by, self.manager)
         self.assertIsNotNone(request.decided_at)
+        self.assertFalse(
+            get_request_detail_page(actor=self.manager, request_id=request.pk)["can"]["decide"]
+        )
 
         repeated = decide_budget_request(
             actor=self.manager,
@@ -146,6 +152,7 @@ class BudgetRequestServiceTests(TestCase):
         page = get_request_list_page(actor=self.manager)
 
         self.assertEqual(page["page_title"], "Approval queue")
+        self.assertTrue(page["can"]["review"])
         self.assertEqual(
             [item["id"] for item in page["request_sections"][0]["requests"]],
             [pending.pk],
@@ -154,6 +161,7 @@ class BudgetRequestServiceTests(TestCase):
             [item["id"] for item in page["request_sections"][1]["requests"]],
             [approved.pk],
         )
+        self.assertFalse(get_request_list_page(actor=self.client_user)["can"]["review"])
 
     def test_client_can_update_and_withdraw_only_their_pending_request(self):
         request = BudgetRequest.objects.create(

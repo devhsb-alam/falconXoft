@@ -40,7 +40,10 @@ def get_request_list_page(*, actor) -> dict:
         page_description = "Review system-wide requests and funding totals."
     props = {
         "requests": requests,
-        "can": {"create": policies.can_create_request(roles=roles)},
+        "can": {
+            "create": policies.can_create_request(roles=roles),
+            "review": policies.can_review_requests(roles=roles),
+        },
         "role": _primary_role(roles),
         "page_title": page_title,
         "page_description": page_description,

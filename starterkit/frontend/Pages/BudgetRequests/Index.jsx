@@ -25,7 +25,11 @@ const STATUS_LABELS = {
   rejected: "Rejected",
 }
 
-function RequestTable({ requests, emptyMessage = "No requests have been submitted yet." }) {
+function RequestTable({
+  requests,
+  canReview = false,
+  emptyMessage = "No requests have been submitted yet.",
+}) {
   const route = useRoute()
 
   return (
@@ -39,12 +43,13 @@ function RequestTable({ requests, emptyMessage = "No requests have been submitte
             <TableHead>Status</TableHead>
             <TableHead>Submitted</TableHead>
             <TableHead>Reviewer notes</TableHead>
+            {canReview && <TableHead>Action</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
           {!requests.length ? (
             <TableRow>
-              <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+              <TableCell colSpan={canReview ? 7 : 6} className="h-24 text-center text-muted-foreground">
                 {emptyMessage}
               </TableCell>
             </TableRow>
@@ -70,6 +75,19 @@ function RequestTable({ requests, emptyMessage = "No requests have been submitte
                 <TableCell className="max-w-xs whitespace-pre-wrap">
                   {request.decision_notes || "No reviewer notes yet."}
                 </TableCell>
+                {canReview && (
+                  <TableCell>
+                    {request.status === "pending" ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={route("budget_request_detail", { request_id: request.id })}>
+                          Review &amp; decide
+                        </Link>
+                      </Button>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">Decision recorded</span>
+                    )}
+                  </TableCell>
+                )}
               </TableRow>
             ))
           )}
@@ -121,7 +139,11 @@ export default function BudgetRequestsIndex({
           {requestSections.map((section) => (
             <section key={section.title} className="grid gap-3">
               <h2 className="text-lg font-semibold">{section.title}</h2>
-              <RequestTable requests={section.requests} emptyMessage={section.empty_message} />
+              <RequestTable
+                requests={section.requests}
+                canReview={can.review}
+                emptyMessage={section.empty_message}
+              />
             </section>
           ))}
         </div>
