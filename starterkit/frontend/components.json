@@ -1,0 +1,14 @@
+{
+  "style": "new-york",
+  "typescript": false,
+  "tailwind": {
+    "config": "tailwind.config.js",
+    "css": "main.css",
+    "baseColor": "zinc",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@/Components",
+    "utils": "@/lib/utils"
+  }
+}
